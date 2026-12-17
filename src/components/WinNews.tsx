@@ -7,18 +7,27 @@ import burst from '../assets/ink-burst.webp'
 // 교환권 보기나 Esc로 닫으면 그 자리에 나온 교환권으로 간다(onClose)
 export function WinNews({ onClose }: { onClose: () => void }) {
   const button = useRef<HTMLButtonElement>(null)
-  const closeOnEscape = useEffectEvent((event: KeyboardEvent) => {
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.key === 'Escape') onClose()
+    // 소식 안에서 누를 곳은 교환권 보기 하나뿐이라, Tab을 눌러도 거기에 머문다
+    if (event.key === 'Tab') {
+      event.preventDefault()
+      button.current?.focus()
+    }
   })
 
   useEffect(() => {
     button.current?.focus()
-    // 소식이 떠 있는 동안 뒤 화면이 움직이지 않게 한다
+    // 소식이 떠 있는 동안 뒤 화면은 움직이지도, 눌리지도, 화면 읽기 프로그램에 읽히지도 않게 한다.
+    // 소식은 #root 밖(body)에 그리므로 #root만 막으면 된다
+    const root = document.getElementById('root')
+    root?.setAttribute('inert', '')
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKey = (event: KeyboardEvent) => closeOnEscape(event)
+    const onKey = (event: KeyboardEvent) => onKeyDown(event)
     window.addEventListener('keydown', onKey)
     return () => {
+      root?.removeAttribute('inert')
       document.body.style.overflow = overflow
       window.removeEventListener('keydown', onKey)
     }

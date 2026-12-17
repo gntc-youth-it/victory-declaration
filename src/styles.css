@@ -859,9 +859,11 @@ body::after {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   padding: calc(env(safe-area-inset-top) + 1.5rem) var(--gutter) calc(env(safe-area-inset-bottom) + 1.5rem);
-  overflow: hidden;
+  /* 화면보다 길면(가로로 눕힌 휴대폰, 큰 글씨) 위아래로 넘겨 볼 수 있게 한다. 옆으로 번진 먹은 자른다 */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #0e0d0d;
   text-align: center;
   animation: win-fade 0.25s ease-out;
@@ -928,6 +930,16 @@ body::after {
   min-height: 4rem;
   font-size: 2.1rem;
   animation: win-fade 0.4s ease-out 0.6s both;
+}
+
+/* 남는 자리가 있으면 가운데에 두고, 모자라면 위에서부터 둔다.
+   justify-content: center로 두면 화면보다 길 때 위가 잘려 넘겨도 볼 수 없다 */
+.win > :first-child {
+  margin-top: auto;
+}
+
+.win > :last-child {
+  margin-bottom: auto;
 }
 
 @keyframes win-fade {

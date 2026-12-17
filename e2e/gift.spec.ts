@@ -127,6 +127,53 @@ test.describe('당첨 소식', () => {
     await expect(page.getByRole('region', { name: '어묵 교환권' })).toBeVisible()
   })
 
+  test('당첨 소식이 떠 있는 동안에는 Tab을 눌러도 뒤 화면으로 가지 않는다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    const close = page.getByRole('dialog', { name: '당첨' }).getByRole('button', { name: '교환권 보기' })
+    await expect(close).toBeFocused()
+
+    await page.keyboard.press('Shift+Tab')
+    await expect(close).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(close).toBeFocused()
+    await page.keyboard.press('Enter')
+
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page).toHaveURL(`/q/${first.code}`)
+    await expect(page.getByRole('region', { name: '어묵 교환권' })).toBeInViewport()
+    // 닫은 뒤에는 교환권으로 초점이 간다
+    await expect(page.locator(':focus')).toContainText('어묵 교환권')
+  })
+
+  test('큰 글씨로 보는 가로 휴대폰에서도 당첨 소식을 위아래로 넘겨 모두 볼 수 있다', async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 320 })
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+    // 휴대폰 설정에서 글씨를 두 배로 키운 사람
+    await page.evaluate(() => (document.documentElement.style.fontSize = '32px'))
+    await page.getByRole('button', { name: openButton }).click()
+    const news = page.getByRole('dialog', { name: '당첨' })
+    await expect(news).toBeVisible()
+    // 나타나는 움직임이 끝난 뒤에 본다
+    await page.waitForTimeout(1200)
+    await news.hover()
+
+    // 맨 위로 넘기면 제목이 위로 잘리지 않고 보인다
+    await page.mouse.wheel(0, -2000)
+    const title = news.getByRole('heading', { name: '당첨' })
+    await expect(title).toBeInViewport()
+    expect((await title.boundingBox())!.y, '제목 윗변(px)').toBeGreaterThanOrEqual(0)
+    // 끝까지 넘기면 교환권 보기가 다 보인다
+    await page.mouse.wheel(0, 2000)
+    const close = news.getByRole('button', { name: '교환권 보기' })
+    await expect(close).toBeInViewport({ ratio: 1 })
+    await close.click()
+
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+
   test('선물이 없으면 당첨 소식은 나오지 않는다', async ({ page }) => {
     await fakeTreasureApi(page, { draws: ['LOSE'] })
     await page.goto(`/q/${first.code}`)

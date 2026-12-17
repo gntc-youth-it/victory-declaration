@@ -56,7 +56,7 @@ test.describe('어묵 교환권', () => {
   test('교환권이 없는데 교환권 화면을 열면 받은 교환권이 없다고 알려 준다', async ({ page }) => {
     await page.goto('/ticket')
 
-    await expect(page.getByText('아직 받은 어묵 교환권이 없어요.')).toBeVisible()
+    await expect(page.getByText('아직 당첨된 깜짝 선물이 없어요.')).toBeVisible()
     await expect(page.getByRole('timer')).toHaveCount(0)
     await page.getByRole('link', { name: '처음으로' }).click()
     await expect(page).toHaveURL('/')

@@ -14,8 +14,8 @@ export function TicketPage() {
           <TicketCard ticket={ticket} headingLevel={1} />
         ) : (
           <>
-            <h1 className="page-title">어묵 교환권</h1>
-            <p>아직 받은 어묵 교환권이 없어요.</p>
+            <h1 className="page-title">깜짝 선물</h1>
+            <p>아직 당첨된 깜짝 선물이 없어요.</p>
             <p>QR을 찾아 깜짝 선물을 열어 보세요.</p>
             <Link className="text-link" to="/">
               처음으로

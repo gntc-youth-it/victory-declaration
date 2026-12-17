@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BoothInfo } from '../components/BoothInfo'
+import { ScanBar } from '../components/ScanBar'
 import { SiteHeader } from '../components/SiteHeader'
 import { SurpriseGift } from '../components/SurpriseGift'
 import { findQr, type QrMaterial } from '../content/qrs'
@@ -26,6 +27,7 @@ export function QrPage() {
             처음으로
           </Link>
         </main>
+        <ScanBar />
       </>
     )
   }
@@ -43,6 +45,7 @@ export function QrPage() {
         <SurpriseGift key={qr.code} qrCode={qr.code} />
         <BoothInfo />
       </main>
+      <ScanBar />
     </>
   )
 }

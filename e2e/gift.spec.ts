@@ -71,11 +71,11 @@ test.describe('깜짝 선물', () => {
     await expect(page).toHaveURL('/ticket')
   })
 
-  test('어묵 교환권이 모두 나갔으면 알려 주고, 그 QR의 기회는 남겨 둔다', async ({ page }) => {
+  test('깜짝 선물이 모두 나갔으면 알려 주고, 그 QR의 기회는 남겨 둔다', async ({ page }) => {
     const api = await fakeTreasureApi(page, { draws: ['SOLD_OUT', 'LOSE'] })
     await page.goto(`/q/${first.code}`)
     await page.getByRole('button', { name: openButton }).click()
-    await expect(page.getByText('어묵 교환권이 모두 나갔어요.')).toBeVisible()
+    await expect(page.getByText('깜짝 선물이 모두 나갔어요.')).toBeVisible()
 
     await page.reload()
     await page.getByRole('button', { name: openButton }).click()

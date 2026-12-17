@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchRemaining } from '../api/treasure'
-import slogan from '../assets/slogan.webp'
 import { BoothInfo } from '../components/BoothInfo'
+import { ScanBar } from '../components/ScanBar'
 import { qrs } from '../content/qrs'
 import { useProgress } from '../progress/progress'
 
@@ -21,14 +21,12 @@ export function HomePage() {
       </header>
 
       <main className="page">
-        <img className="slogan" src={slogan} alt="주님 끝까지 달려가겠습니다" width={1271} height={1176} />
-
         <section className="how-to" aria-labelledby="how-to-title">
           <h2 id="how-to-title" className="section-title">
             QR 찾기
           </h2>
-          <p>은혜와진리동산 곳곳에 QR이 숨어 있어요. 찍어 보면 작품에 영감을 줄 말씀, 설교, 예시 작품이 하나씩 나와요.</p>
-          <p>QR마다 깜짝 선물도 한 번씩 열어 볼 수 있어요. 선물은 어묵 교환권이고, 한 사람에 한 장까지 받을 수 있어요.</p>
+          <p>은혜와진리동산 곳곳에 QR이 숨어 있어요. 아래 QR 찍기로 찍어 보면 작품에 영감을 줄 말씀, 설교, 예시 작품이 나와요.</p>
+          <p>QR마다 깜짝 선물도 한 번씩 열어 볼 수 있어요. 영감에 더해 깜짝 선물에 당첨되는 행운까지 가져가 보세요.</p>
         </section>
 
         <section className="found" aria-label="찾은 QR">
@@ -48,6 +46,7 @@ export function HomePage() {
 
         <BoothInfo />
       </main>
+      <ScanBar />
     </>
   )
 }
@@ -71,11 +70,11 @@ function RemainingSlot() {
     <div className="slot hero__slot" aria-live="polite">
       {remaining.state === 'loaded' && remaining.remaining > 0 && (
         <p>
-          <span className="hero__slot-label">남은 어묵</span> <span className="hero__slot-count">{remaining.remaining}개</span>
+          <span className="hero__slot-label">남은 선물</span> <span className="hero__slot-count">{remaining.remaining}개</span>
         </p>
       )}
-      {remaining.state === 'loaded' && remaining.remaining === 0 && <p className="hero__slot-note">어묵 교환권이 모두 나갔어요</p>}
-      {remaining.state === 'failed' && <p className="hero__slot-note">남은 어묵 수를 불러오지 못했어요</p>}
+      {remaining.state === 'loaded' && remaining.remaining === 0 && <p className="hero__slot-note">깜짝 선물이 모두 나갔어요</p>}
+      {remaining.state === 'failed' && <p className="hero__slot-note">남은 선물 수를 불러오지 못했어요</p>}
     </div>
   )
 }

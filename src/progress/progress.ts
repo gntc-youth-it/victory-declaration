@@ -25,25 +25,32 @@ const VERSION = 1
 const EMPTY: Progress = { visited: [], opened: {}, ticket: null }
 
 const listeners = new Set<() => void>()
-// localStorage를 쓸 수 없는 브라우저에서는 이 창이 열려 있는 동안만 기억한다
-let fallback: string | null = null
+// localStorage에 쓸 수 없는 브라우저(막혔거나 꽉 찼거나)에서는 이 창이 열려 있는 동안만 메모리에 기억한다.
+// 읽기는 되는데 쓰기만 막히는 브라우저도 있어서, 한 번이라도 쓰지 못하면 그 뒤로는 메모리만 읽는다
+let memory: { raw: string | null } | null = null
 let cachedRaw: string | null | undefined
 let cached: Progress = EMPTY
 
 function readRaw(): string | null {
+  if (memory) return memory.raw
   try {
     return window.localStorage.getItem(STORAGE_KEY)
   } catch {
-    return fallback
+    memory = { raw: null }
+    return null
   }
 }
 
 function writeRaw(raw: string) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, raw)
-  } catch {
-    fallback = raw
+  if (!memory) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, raw)
+      return
+    } catch {
+      // 아래에서 메모리로 옮긴다
+    }
   }
+  memory = { raw }
 }
 
 function parse(raw: string | null): Progress {

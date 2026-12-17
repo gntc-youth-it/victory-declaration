@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { drawTreasure } from '../api/treasure'
 import gift from '../assets/gift.webp'
-import { recordOpened, useProgress } from '../progress/progress'
+import { openGift, pendingGift, type GiftOutcome } from '../progress/gift'
+import { useProgress } from '../progress/progress'
 import { TicketCard } from './TicketCard'
 
 // 결과가 너무 빨리 나오면 선물을 연 느낌이 없어서, 여는 모습을 이만큼은 보여 준다
@@ -11,30 +11,38 @@ const MIN_OPENING_MS = 900
 // 이 화면에서 방금 일어난 일. 새로 열거나 새로고침하면 저장된 기록(useProgress)만 본다
 type Attempt = 'idle' | 'opening' | 'WIN' | 'LOSE' | 'SOLD_OUT' | 'FAILED'
 
-// QR마다 한 번 열어 볼 수 있는 깜짝 선물. 선물은 어묵 교환권이고 당첨은 서버가 정한다
+// QR마다 한 번 열어 볼 수 있는 깜짝 선물. 선물은 어묵 교환권이고 당첨은 서버가 정한다.
+// 서버에 보내고 결과를 남기는 일은 openGift가 한다. 이 화면은 여는 모습과 결과만 보여 준다
 export function SurpriseGift({ qrCode }: { qrCode: string }) {
   const progress = useProgress()
-  const [attempt, setAttempt] = useState<Attempt>('idle')
-  // 두 번 빠르게 눌러도 서버에는 한 번만 보낸다
-  const opening = useRef(false)
+  const [attempt, setAttempt] = useState<Attempt>(() => (pendingGift(qrCode) ? 'opening' : 'idle'))
+  const mounted = useRef(true)
 
-  const open = async () => {
-    if (opening.current) return
-    opening.current = true
+  // 결과가 와도 여는 모습을 조금 더 보여 준 뒤 결과를 보여 준다
+  const show = async (outcome: Promise<GiftOutcome>) => {
     setAttempt('opening')
     const startedAt = Date.now()
-    let result: Attempt
-    try {
-      result = await drawTreasure()
-    } catch {
-      result = 'FAILED'
-    }
+    const result = await outcome
     await new Promise((resolve) => setTimeout(resolve, Math.max(0, MIN_OPENING_MS - (Date.now() - startedAt))))
-    if (result === 'WIN' || result === 'LOSE') {
-      recordOpened(qrCode, result, new Date())
+    if (!mounted.current) return
+    // 다른 창에서 이미 결과가 났으면 저장된 기록대로 보여 준다
+    setAttempt(result === 'UNAVAILABLE' ? 'idle' : result)
+  }
+
+  // 여는 중에 다른 화면에 갔다 돌아오면 그 결과를 이어서 기다린다.
+  // show는 렌더마다 새로 만들어지지만 하는 일은 같아서 qrCode가 바뀔 때만 다시 본다
+  useEffect(() => {
+    mounted.current = true
+    const outcome = pendingGift(qrCode)
+    if (outcome) void show(outcome)
+    return () => {
+      mounted.current = false
     }
-    setAttempt(result)
-    opening.current = false
+  }, [qrCode])
+
+  // 두 번 빠르게 눌러도 openGift가 같은 뽑기를 돌려주므로 서버에는 한 번만 보낸다
+  const open = () => {
+    void show(openGift(qrCode))
   }
 
   const view = viewOf(attempt, progress.opened[qrCode], progress.ticket !== null)
@@ -97,6 +105,7 @@ interface View {
 }
 
 function viewOf(attempt: Attempt, openedHere: 'WIN' | 'LOSE' | undefined, hasTicket: boolean): View {
+  // 이 화면에서 방금 연 결과는 그대로 보여 준다
   switch (attempt) {
     case 'opening':
       return { kind: 'opening', button: false, lid: 'rattling', stamp: '여는 중', message: '깜짝 선물을 여는 중이에요.' }
@@ -110,16 +119,20 @@ function viewOf(attempt: Attempt, openedHere: 'WIN' | 'LOSE' | undefined, hasTic
         stamp: '다음 기회',
         message: '이번에는 선물이 없어요. 다른 QR에서 또 열어 보세요.',
       }
-    case 'SOLD_OUT':
-      return { kind: 'soldOut', button: false, lid: 'closed', stamp: '다 나감', message: '어묵 교환권이 모두 나갔어요.' }
-    case 'FAILED':
-      return { kind: 'failed', button: true, lid: 'closed', message: '깜짝 선물을 열지 못했어요. 다시 눌러 주세요.' }
   }
+  // 다른 창에서 교환권을 받았거나 이 QR의 선물을 열었으면, 다 나감이나 실패보다 먼저 보여 준다.
+  // 그래야 다시 누르는 버튼이 나오지 않는다
   if (hasTicket) {
     return { kind: 'claimed', button: false, lid: 'open', stamp: '받았음', message: '어묵 교환권을 이미 받았어요.' }
   }
   if (openedHere) {
     return { kind: 'opened', button: false, lid: 'open', stamp: '열어 봄', message: '이 QR의 깜짝 선물은 이미 열어 봤어요.' }
+  }
+  switch (attempt) {
+    case 'SOLD_OUT':
+      return { kind: 'soldOut', button: false, lid: 'closed', stamp: '다 나감', message: '어묵 교환권이 모두 나갔어요.' }
+    case 'FAILED':
+      return { kind: 'failed', button: true, lid: 'closed', message: '깜짝 선물을 열지 못했어요. 다시 눌러 주세요.' }
   }
   return { kind: 'ready', button: true, lid: 'closed' }
 }

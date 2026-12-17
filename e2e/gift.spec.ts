@@ -97,3 +97,76 @@ test.describe('깜짝 선물', () => {
     })
   }
 })
+
+// 뽑기는 서버의 어묵 교환권을 쓴다. 결과를 잃어버리거나 같은 기회로 두 번 뽑지 않게 한다
+test.describe('깜짝 선물 결과 지키기', () => {
+  const opening = '깜짝 선물을 여는 중이에요.'
+
+  test('당첨 결과가 오자마자 남겨서, 여는 모습이 끝나기 전에 새로고침해도 교환권이 남는다', async ({ page, context }) => {
+    // 여는 모습이 끝나지 않도록 시계를 멈춘다
+    await page.clock.install({ time: new Date('2027-05-01T14:00:00+09:00') })
+    await page.clock.pauseAt(new Date('2027-05-01T14:00:01+09:00'))
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    await expect(page.getByText(opening)).toBeVisible()
+
+    const other = await context.newPage()
+    await fakeTreasureApi(other)
+    await other.goto('/ticket')
+    await expect(other.getByRole('region', { name: '어묵 교환권' })).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByText('어묵 교환권을 이미 받았어요.')).toBeVisible()
+    await expect(page.getByRole('button', { name: openButton })).toHaveCount(0)
+  })
+
+  test('여는 중에 다른 화면에 갔다 돌아와도 같은 선물을 기다리고, 서버에는 한 번만 뽑는다', async ({ page }) => {
+    const api = await fakeTreasureApi(page, { draws: ['WIN'], holdDraws: true })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    await expect.poll(() => api.drawCount()).toBe(1)
+
+    await page.getByRole('banner').getByRole('link').click()
+    await expect(page).toHaveURL('/')
+    await page.goBack()
+
+    await expect(page.getByText(opening)).toBeVisible()
+    await expect(page.getByRole('button', { name: openButton })).toHaveCount(0)
+    api.releaseDraws()
+    await expect(page.getByText(won)).toBeVisible()
+    expect(api.drawCount()).toBe(1)
+  })
+
+  test('다른 창에서 어묵 교환권을 받았으면, 다시 눌러 달라던 화면에서도 더 열 수 없다', async ({ page, context }) => {
+    await fakeTreasureApi(page, { draws: ['ERROR'] })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    await expect(page.getByText('깜짝 선물을 열지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+
+    const other = await context.newPage()
+    await fakeTreasureApi(other, { draws: ['WIN'] })
+    await other.goto(`/q/${second.code}`)
+    await other.getByRole('button', { name: openButton }).click()
+    await expect(other.getByText(won)).toBeVisible()
+
+    await expect(page.getByText('어묵 교환권을 이미 받았어요.')).toBeVisible()
+    await expect(page.getByRole('button', { name: openButton })).toHaveCount(0)
+  })
+
+  test('다른 창에서 같은 QR의 선물을 열었으면, 다시 눌러 달라던 화면에서도 더 열 수 없다', async ({ page, context }) => {
+    await fakeTreasureApi(page, { draws: ['ERROR'] })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    await expect(page.getByText('깜짝 선물을 열지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+
+    const other = await context.newPage()
+    await fakeTreasureApi(other, { draws: ['LOSE'] })
+    await other.goto(`/q/${first.code}`)
+    await other.getByRole('button', { name: openButton }).click()
+    await expect(other.getByText(lost)).toBeVisible()
+
+    await expect(page.getByText('이 QR의 깜짝 선물은 이미 열어 봤어요.')).toBeVisible()
+    await expect(page.getByRole('button', { name: openButton })).toHaveCount(0)
+  })
+})

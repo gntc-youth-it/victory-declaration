@@ -25,7 +25,9 @@ export default defineConfig({
   webServer: {
     command: `npx vite --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    // 이미 떠 있는 서버는 VITE_API_BASE_URL이 다를 수 있다(운영 서버를 부르면 진짜 교환권을 쓴다).
+    // 그래서 늘 테스트용 서버를 새로 띄우고, 포트가 쓰이고 있으면 멈춘다
+    reuseExistingServer: false,
     env: { VITE_API_BASE_URL: 'http://api.test' },
   },
 })

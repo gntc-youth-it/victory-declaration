@@ -1,0 +1,16 @@
+node_modules
+dist
+*.local
+.env
+.env.*
+!.env.example
+
+# Playwright
+test-results
+playwright-report
+
+# npm run qr 결과물(인쇄용 QR 이미지)
+qr-out
+
+.DS_Store
+*.tsbuildinfo

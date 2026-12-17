@@ -1,6 +1,6 @@
 /* 승리의 선포 — 굿즈(티셔츠, 손목밴드)에서 가져온 색과 글씨.
    붓글씨는 손목밴드와 같은 East Sea Dokdo, 본문은 백일장답게 바탕체(고운바탕)를 쓴다.
-   손목밴드의 점선 이름 칸(.slot)은 화면에서 '움직이는 칸'이다: 남은 어묵, 깜짝 선물, 교환권 시계가 들어간다. */
+   손목밴드의 점선 이름 칸(.slot)은 화면에서 '움직이는 칸'이다: 남은 선물, 깜짝 선물, QR 찍기, 교환권 시계가 들어간다. */
 
 :root {
   --ink: #161616; /* 티셔츠 검정 */
@@ -164,13 +164,6 @@ img {
   padding: 2rem var(--gutter) calc(3.5rem + env(safe-area-inset-bottom));
 }
 
-.slogan {
-  display: block;
-  width: min(100%, 23rem);
-  height: auto;
-  margin: 0.75rem auto 3rem;
-}
-
 .section-title {
   margin-bottom: 0.5rem;
   font-family: var(--brush);
@@ -268,8 +261,9 @@ img {
 }
 
 .site-header__link {
-  display: inline-block;
-  padding-block: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--brush);
   font-size: 1.15rem;
   line-height: 1.3;
@@ -454,10 +448,12 @@ img {
   }
 }
 
+/* 손가락으로 누르기 쉽게 44px 이상 */
 .text-link {
-  display: inline-block;
-  margin-top: 0.75rem;
-  padding-block: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.5rem;
   color: var(--paper);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -618,6 +614,142 @@ img {
   display: flex;
   gap: 0.6rem;
   margin-top: 0.75rem;
+}
+
+/* ── QR 찍기 띠 ─────────────────────────────── */
+
+/* 화면 아래에 늘 붙어 있다. 동산을 걸으며 엄지로 누른다 */
+.scan-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  padding: 0.6rem var(--band-inline) calc(0.6rem + env(safe-area-inset-bottom));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 -0.75rem 1.5rem rgb(0 0 0 / 0.45);
+}
+
+.scan-bar__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  font-family: var(--brush);
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--paper);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scan-bar__link:active {
+  background-color: rgb(255 255 255 / 0.07);
+}
+
+.scan-bar__space {
+  height: calc(4.45rem + env(safe-area-inset-bottom));
+}
+
+/* ── QR 찍기 화면 ─────────────────────────────── */
+
+.scanner__view {
+  position: relative;
+  width: min(100%, 26rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--band);
+}
+
+.scanner__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scanner__view--denied .scanner__video,
+.scanner__view--unavailable .scanner__video {
+  visibility: hidden;
+}
+
+/* QR을 맞출 네모 칸. 영상 위라 점선을 흰색으로 하고, 칸 밖은 조금 어둡게 한다 */
+.scanner__frame {
+  --dash: var(--paper);
+  --dash-gap: 12px;
+  position: absolute;
+  inset: 14%;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.38);
+}
+
+.scanner__status {
+  min-height: 4.5em;
+  margin-top: 1rem;
+}
+
+.scanner__status p + p {
+  margin-top: 0.3rem;
+}
+
+.scanner__lead {
+  font-weight: 700;
+  color: var(--paper);
+}
+
+.scanner__retry {
+  margin-top: 0.5rem;
+}
+
+/* ── 좁은 휴대폰(375px 미만) ─────────────────────────────── */
+
+@media (max-width: 374px) {
+  /* 제목과 남은 선물 칸을 나란히 두면 제목이 두 줄로 꺾이므로 위아래로 쌓는다 */
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+
+  .hero__slot {
+    display: flex;
+    min-height: 3.5rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .hero__slot p {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .hero__slot-count {
+    margin-top: 0;
+    font-size: 2.1rem;
+  }
+
+  .hero__slot-note {
+    max-width: none;
+  }
+
+  /* 깜짝 선물 띠에서 이름이 두 줄로 꺾이지 않게 그림과 칸을 줄인다 */
+  .gift__band {
+    gap: 0.6rem;
+  }
+
+  .gift-art {
+    width: 2.6rem;
+  }
+
+  .gift__title {
+    font-size: 1.8rem;
+  }
+
+  .gift__band .slot {
+    min-width: 5.75rem;
+    padding-inline: 0.6rem;
+    font-size: 1.7rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

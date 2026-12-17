@@ -12,6 +12,7 @@ const MIN_OPENING_MS = 900
 type Attempt = 'idle' | 'opening' | 'WIN' | 'LOSE' | 'SOLD_OUT' | 'FAILED'
 
 // QR마다 한 번 열어 볼 수 있는 깜짝 선물. 선물은 어묵 교환권이고 당첨은 서버가 정한다.
+// 무엇이 선물인지는 당첨되어야 알려 준다. 그 전에는 '어묵'이라고 쓰지 않는다.
 // 서버에 보내고 결과를 남기는 일은 openGift가 한다. 이 화면은 여는 모습과 결과만 보여 준다
 export function SurpriseGift({ qrCode }: { qrCode: string }) {
   const progress = useProgress()
@@ -130,7 +131,7 @@ function viewOf(attempt: Attempt, openedHere: 'WIN' | 'LOSE' | undefined, hasTic
   }
   switch (attempt) {
     case 'SOLD_OUT':
-      return { kind: 'soldOut', button: false, lid: 'closed', stamp: '다 나감', message: '어묵 교환권이 모두 나갔어요.' }
+      return { kind: 'soldOut', button: false, lid: 'closed', stamp: '다 나감', message: '깜짝 선물이 모두 나갔어요.' }
     case 'FAILED':
       return { kind: 'failed', button: true, lid: 'closed', message: '깜짝 선물을 열지 못했어요. 다시 눌러 주세요.' }
   }

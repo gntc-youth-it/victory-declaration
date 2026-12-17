@@ -18,6 +18,7 @@ test.describe('브라우저에 저장할 수 없을 때', () => {
     await page.goto(`/q/${qrs[0].code}`)
 
     await page.getByRole('button', { name: '깜짝 선물 열기' }).click()
+    await page.getByRole('dialog', { name: '당첨' }).getByRole('button', { name: '교환권 보기' }).click()
     const ticket = page.getByRole('region', { name: '어묵 교환권' })
     await expect(ticket).toBeVisible()
     await ticket.getByRole('button', { name: '교환 완료 (스태프용)' }).click()
@@ -25,7 +26,7 @@ test.describe('브라우저에 저장할 수 없을 때', () => {
     await expect(page.getByText('이미 어묵으로 바꾼 교환권이에요.')).toBeVisible()
 
     await page.getByRole('banner').getByRole('link').click()
-    await expect(page.getByText(`${qrs.length}개 중 1개를 찾았어요`)).toBeVisible()
+    await expect(page.getByText('찾은 QR 1개')).toBeVisible()
     await expect(page.getByRole('link', { name: '내 어묵 교환권 보기' })).toBeVisible()
   })
 })

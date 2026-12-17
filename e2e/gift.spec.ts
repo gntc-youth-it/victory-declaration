@@ -98,6 +98,58 @@ test.describe('깜짝 선물', () => {
   }
 })
 
+// 당첨은 이 프로그램에서 가장 신나는 순간이라, 방금 당첨된 사람에게는 화면 가득 알린다
+test.describe('당첨 소식', () => {
+  test('당첨되면 화면 가득 당첨을 알리고, 교환권 보기를 누르면 그 자리의 교환권으로 간다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+
+    await page.getByRole('button', { name: openButton }).click()
+
+    const news = page.getByRole('dialog', { name: '당첨' })
+    await expect(news).toBeVisible()
+    await expect(news.getByText('어묵 교환권을 받았어요')).toBeVisible()
+    await news.getByRole('button', { name: '교환권 보기' }).click()
+
+    await expect(news).toHaveCount(0)
+    await expect(page.getByRole('region', { name: '어묵 교환권' })).toBeInViewport()
+  })
+
+  test('당첨 소식은 Esc로도 닫을 수 있다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    await expect(page.getByRole('dialog', { name: '당첨' })).toBeVisible()
+
+    await page.keyboard.press('Escape')
+
+    await expect(page.getByRole('dialog', { name: '당첨' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: '어묵 교환권' })).toBeVisible()
+  })
+
+  test('선물이 없으면 당첨 소식은 나오지 않는다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['LOSE'] })
+    await page.goto(`/q/${first.code}`)
+
+    await page.getByRole('button', { name: openButton }).click()
+
+    await expect(page.getByText(lost)).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+
+  test('당첨 소식은 방금 연 화면에서만 나오고, 다시 열면 나오지 않는다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    await expect(page.getByRole('dialog', { name: '당첨' })).toBeVisible()
+
+    await page.reload()
+
+    await expect(page.getByText('어묵 교환권을 이미 받았어요.')).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+})
+
 // 뽑기는 서버의 어묵 교환권을 쓴다. 결과를 잃어버리거나 같은 기회로 두 번 뽑지 않게 한다
 test.describe('깜짝 선물 결과 지키기', () => {
   const opening = '깜짝 선물을 여는 중이에요.'

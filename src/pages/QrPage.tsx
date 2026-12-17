@@ -11,7 +11,7 @@ export function QrPage() {
   const { code } = useParams()
   const qr = findQr(code)
 
-  // 찍어서 열어 본 QR은 첫 화면의 찾은 QR 수에 들어간다
+  // 찍어서 열어 본 QR은 첫 화면의 내 영감 노트에 담긴다
   useEffect(() => {
     if (qr) recordVisit(qr.code)
   }, [qr])

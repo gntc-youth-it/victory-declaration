@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { booth } from '../src/content/event'
 import { qrs } from '../src/content/qrs'
 import { fakeTreasureApi } from './support/api'
@@ -35,15 +35,6 @@ test.describe('첫 화면', () => {
     await expect(page.getByRole('link', { name: '내 어묵 교환권 보기' })).toHaveCount(0)
   })
 
-  test('열어 본 QR 수를 보여 준다', async ({ page }) => {
-    await fakeTreasureApi(page)
-    await seedProgress(page, { visited: [qrs[0].code, qrs[1].code] })
-
-    await page.goto('/')
-
-    await expect(page.getByText(`${qrs.length}개 중 2개를 찾았어요`)).toBeVisible()
-  })
-
   test('QR을 찍어 열면 찾은 QR로 세고, 같은 QR을 다시 열어도 한 번만 센다', async ({ page }) => {
     await fakeTreasureApi(page)
 
@@ -51,7 +42,7 @@ test.describe('첫 화면', () => {
     await page.goto(`/q/${qrs[0].code}`)
     await page.goto('/')
 
-    await expect(page.getByText(`${qrs.length}개 중 1개를 찾았어요`)).toBeVisible()
+    await expect(page.getByText('찾은 QR 1개')).toBeVisible()
   })
 
   test('작품 부스 위치를 알려 준다', async ({ page }) => {
@@ -76,5 +67,59 @@ test.describe('첫 화면', () => {
 
     await expect(page).toHaveURL('/ticket')
     await expect(page.getByRole('heading', { level: 1, name: '어묵 교환권' })).toBeVisible()
+  })
+})
+
+// QR은 80개쯤이라 다 찾는 게 목표가 아니다. 그래서 전체 수는 말하지 않고, 찾은 자료만 '내 영감 노트'에 쌓는다.
+// 글을 쓰다가 아까 본 자료를 다시 보려고 그 QR까지 걸어가지 않아도 된다
+test.describe('내 영감 노트', () => {
+  const notes = (page: Page) => page.getByRole('region', { name: '내 영감 노트' })
+
+  test('찾은 QR을 최근에 찾은 것부터 보여 주고, 전체 QR 수는 말하지 않는다', async ({ page }) => {
+    await fakeTreasureApi(page)
+    await seedProgress(page, { visited: [qrs[0].code, qrs[1].code] })
+
+    await page.goto('/')
+
+    await expect(notes(page).getByText('찾은 QR 2개')).toBeVisible()
+    const links = notes(page).getByRole('link')
+    await expect(links).toHaveCount(2)
+    await expect(links.nth(0)).toContainText(qrs[1].title)
+    await expect(links.nth(1)).toContainText(qrs[0].title)
+    await expect(page.locator('body')).not.toContainText('개 중')
+  })
+
+  test('찾은 자료를 누르면 그 자료를 다시 볼 수 있다', async ({ page }) => {
+    await fakeTreasureApi(page)
+    await seedProgress(page, { visited: [qrs[0].code, qrs[2].code] })
+    await page.goto('/')
+
+    await notes(page).getByRole('link', { name: qrs[0].title }).click()
+
+    await expect(page).toHaveURL(`/q/${qrs[0].code}`)
+    await expect(page.getByRole('heading', { level: 1, name: qrs[0].title })).toBeVisible()
+  })
+
+  test('찾은 QR이 많으면 최근 5개만 보여 주고, 모두 보기로 펼친다', async ({ page }) => {
+    test.skip(qrs.length <= 5, 'QR이 5개보다 많아야 한다')
+    await fakeTreasureApi(page)
+    await seedProgress(page, { visited: qrs.map((qr) => qr.code) })
+    await page.goto('/')
+
+    await expect(notes(page).getByText(`찾은 QR ${qrs.length}개`)).toBeVisible()
+    await expect(notes(page).getByRole('link')).toHaveCount(5)
+    await notes(page).getByRole('button', { name: '모두 보기' }).click()
+
+    await expect(notes(page).getByRole('link')).toHaveCount(qrs.length)
+  })
+
+  test('지금은 없는 QR을 찾은 기록은 노트에 넣지 않는다', async ({ page }) => {
+    await fakeTreasureApi(page)
+    await seedProgress(page, { visited: ['removed1', qrs[0].code] })
+
+    await page.goto('/')
+
+    await expect(notes(page).getByText('찾은 QR 1개')).toBeVisible()
+    await expect(notes(page).getByRole('link')).toHaveCount(1)
   })
 })

@@ -98,6 +98,105 @@ test.describe('깜짝 선물', () => {
   }
 })
 
+// 당첨은 이 프로그램에서 가장 신나는 순간이라, 방금 당첨된 사람에게는 화면 가득 알린다
+test.describe('당첨 소식', () => {
+  test('당첨되면 화면 가득 당첨을 알리고, 교환권 보기를 누르면 그 자리의 교환권으로 간다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+
+    await page.getByRole('button', { name: openButton }).click()
+
+    const news = page.getByRole('dialog', { name: '당첨' })
+    await expect(news).toBeVisible()
+    await expect(news.getByText('어묵 교환권을 받았어요')).toBeVisible()
+    await news.getByRole('button', { name: '교환권 보기' }).click()
+
+    await expect(news).toHaveCount(0)
+    await expect(page.getByRole('region', { name: '어묵 교환권' })).toBeInViewport()
+  })
+
+  test('당첨 소식은 Esc로도 닫을 수 있다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    await expect(page.getByRole('dialog', { name: '당첨' })).toBeVisible()
+
+    await page.keyboard.press('Escape')
+
+    await expect(page.getByRole('dialog', { name: '당첨' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: '어묵 교환권' })).toBeVisible()
+  })
+
+  test('당첨 소식이 떠 있는 동안에는 Tab을 눌러도 뒤 화면으로 가지 않는다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    const close = page.getByRole('dialog', { name: '당첨' }).getByRole('button', { name: '교환권 보기' })
+    await expect(close).toBeFocused()
+
+    await page.keyboard.press('Shift+Tab')
+    await expect(close).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(close).toBeFocused()
+    await page.keyboard.press('Enter')
+
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page).toHaveURL(`/q/${first.code}`)
+    await expect(page.getByRole('region', { name: '어묵 교환권' })).toBeInViewport()
+    // 닫은 뒤에는 교환권으로 초점이 간다
+    await expect(page.locator(':focus')).toContainText('어묵 교환권')
+  })
+
+  test('큰 글씨로 보는 가로 휴대폰에서도 당첨 소식을 위아래로 넘겨 모두 볼 수 있다', async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 320 })
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+    // 휴대폰 설정에서 글씨를 두 배로 키운 사람
+    await page.evaluate(() => (document.documentElement.style.fontSize = '32px'))
+    await page.getByRole('button', { name: openButton }).click()
+    const news = page.getByRole('dialog', { name: '당첨' })
+    await expect(news).toBeVisible()
+    // 나타나는 움직임이 끝난 뒤에 본다
+    await page.waitForTimeout(1200)
+    await news.hover()
+
+    // 맨 위로 넘기면 제목이 위로 잘리지 않고 보인다
+    await page.mouse.wheel(0, -2000)
+    const title = news.getByRole('heading', { name: '당첨' })
+    await expect(title).toBeInViewport()
+    expect((await title.boundingBox())!.y, '제목 윗변(px)').toBeGreaterThanOrEqual(0)
+    // 끝까지 넘기면 교환권 보기가 다 보인다
+    await page.mouse.wheel(0, 2000)
+    const close = news.getByRole('button', { name: '교환권 보기' })
+    await expect(close).toBeInViewport({ ratio: 1 })
+    await close.click()
+
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+
+  test('선물이 없으면 당첨 소식은 나오지 않는다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['LOSE'] })
+    await page.goto(`/q/${first.code}`)
+
+    await page.getByRole('button', { name: openButton }).click()
+
+    await expect(page.getByText(lost)).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+
+  test('당첨 소식은 방금 연 화면에서만 나오고, 다시 열면 나오지 않는다', async ({ page }) => {
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await page.goto(`/q/${first.code}`)
+    await page.getByRole('button', { name: openButton }).click()
+    await expect(page.getByRole('dialog', { name: '당첨' })).toBeVisible()
+
+    await page.reload()
+
+    await expect(page.getByText('어묵 교환권을 이미 받았어요.')).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+})
+
 // 뽑기는 서버의 어묵 교환권을 쓴다. 결과를 잃어버리거나 같은 기회로 두 번 뽑지 않게 한다
 test.describe('깜짝 선물 결과 지키기', () => {
   const opening = '깜짝 선물을 여는 중이에요.'

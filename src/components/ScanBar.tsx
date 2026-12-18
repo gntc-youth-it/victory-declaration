@@ -7,7 +7,7 @@ export function ScanBar() {
     <>
       <div className="scan-bar__space" aria-hidden="true" />
       <nav className="band scan-bar" aria-label="QR 찍기">
-        <Link to="/scan" className="slot scan-bar__link">
+        <Link to="/scan" className="button-ink scan-bar__link">
           QR 찍기
         </Link>
       </nav>

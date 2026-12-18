@@ -13,7 +13,7 @@ export interface Ticket {
 }
 
 export interface Progress {
-  // 찍어서 열어 본 QR. 첫 화면에서 찾은 QR 수로 보여 준다
+  // 찍어서 열어 본 QR. 찾은 차례대로 뒤에 덧붙는다. 첫 화면의 내 영감 노트에 최근 것부터 보여 준다
   visited: string[]
   // 깜짝 선물을 연 QR과 그 결과. SOLD_OUT이나 실패는 남기지 않아서 그 QR의 기회가 그대로 남는다
   opened: Record<string, OpenResult>

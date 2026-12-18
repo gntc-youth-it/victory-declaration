@@ -58,7 +58,7 @@ test.describe('QR 찍기', () => {
 
     await page.getByRole('banner').getByRole('link').click()
 
-    await expect(page.getByText(`${qrs.length}개 중 1개를 찾았어요`)).toBeVisible()
+    await expect(page.getByText('찾은 QR 1개')).toBeVisible()
   })
 
   test('QR 화면에서 바로 다음 QR을 찍으러 갈 수 있다', async ({ page }) => {

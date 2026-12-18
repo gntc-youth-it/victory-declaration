@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchRemaining } from '../api/treasure'
 import { BoothInfo } from '../components/BoothInfo'
+import { InspirationNotes } from '../components/InspirationNotes'
 import { ScanBar } from '../components/ScanBar'
-import { qrs } from '../content/qrs'
 import { useProgress } from '../progress/progress'
 
 export function HomePage() {
   const progress = useProgress()
-  const found = qrs.filter((qr) => progress.visited.includes(qr.code)).length
 
   return (
     <>
@@ -29,18 +28,14 @@ export function HomePage() {
           <p>QR마다 깜짝 선물도 한 번씩 열어 볼 수 있어요. 영감에 더해 깜짝 선물에 당첨되는 행운까지 가져가 보세요.</p>
         </section>
 
-        <section className="found" aria-label="찾은 QR">
-          <ol className="found__marks" aria-hidden="true">
-            {qrs.map((qr) => (
-              <li key={qr.code} className={progress.visited.includes(qr.code) ? 'found__mark found__mark--on' : 'found__mark'} />
-            ))}
-          </ol>
-          <p>{found === 0 ? '아직 찾은 QR이 없어요' : `${qrs.length}개 중 ${found}개를 찾았어요`}</p>
-        </section>
+        <InspirationNotes visited={progress.visited} />
 
         {progress.ticket && (
-          <Link to="/ticket" className="band band--link">
-            <span>내 어묵 교환권</span> <span className="slot">보기</span>
+          <Link to="/ticket" className="band band--link band--seal">
+            <span>내 어묵 교환권</span>{' '}
+            <span className="band__go">
+              보기<span aria-hidden="true"> ›</span>
+            </span>
           </Link>
         )}
 

@@ -1,8 +1,21 @@
 /* 승리의 선포 — 굿즈(티셔츠, 손목밴드)에서 가져온 색과 글씨에 먹, 한지, 인주를 더했다.
-   붓글씨는 손목밴드와 같은 East Sea Dokdo, 본문은 백일장답게 바탕체(고운바탕)를 쓴다.
+   붓글씨는 그리운 경찰감성체, 본문은 백일장답게 바탕체(고운바탕)를 쓴다.
    - 누르는 곳은 인주 붓 획(.button-ink) 위에 쓴다. 한눈에 '여기를 누르면 된다'가 보이게 한다
    - 손목밴드의 점선 이름 칸(.slot)은 보여 주기만 하는 칸이다: 남은 선물, 선물 결과, 교환권 시계, QR 맞출 칸
    - 인주 빨강은 누르는 곳과 좋은 소식(찾은 QR, 당첨, 교환 완료 도장)에만 쓴다 */
+
+/* 그리운 경찰감성체(서울경찰청 X 그리운). 웹사이트에 쓰는 건 자유지만 파일을 고치거나 나눠 주는 건 금지다.
+   그래서 글자를 추려 줄이거나 저장소에 넣지 않고, 눈누가 안내하는 웹폰트 주소에서 그대로 받는다.
+   https://noonnu.cc/font_page/1777
+   1MB라서 index.html에서 미리 받기 시작하고, 오기 전에는 고운바탕으로 먼저 보여 준다(swap).
+   주소를 바꾸면 index.html의 preload도 같이 바꾼다 */
+@font-face {
+  font-family: 'Griun PolSensibility';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-6@1.0/Griun_PolSensibility-Rg.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --ink: #161616; /* 티셔츠 검정 */
@@ -14,7 +27,7 @@
   --seal: #c23b2e; /* 인주. 누르는 곳과 좋은 소식에만 쓴다 */
   --seal-pressed: #a32f24;
 
-  --brush: 'East Sea Dokdo', 'Gowun Batang', serif;
+  --brush: 'Griun PolSensibility', 'Gowun Batang', serif;
   --serif: 'Gowun Batang', 'Apple SD Gothic Neo', serif;
 
   --gutter: 1.25rem;
@@ -133,7 +146,7 @@ body::after {
 
 .band__event {
   font-family: var(--brush);
-  font-size: 1.3rem;
+  font-size: 0.95rem;
   line-height: 1.2;
   color: var(--paper);
 }
@@ -174,10 +187,13 @@ body::after {
 }
 
 .hero__title {
+  margin-top: 0.12em;
+  /* 붓글씨가 오기 전에 바탕체로 보일 때도 한 줄로 둬서, 글씨가 바뀔 때 화면이 덜컥 움직이지 않게 한다 */
+  white-space: nowrap;
   font-family: var(--brush);
   font-weight: 400;
-  font-size: clamp(3.6rem, 18vw, 5.25rem);
-  line-height: 0.92;
+  font-size: clamp(2.6rem, 12.8vw, 3.75rem);
+  line-height: 1.2;
   color: var(--paper);
 }
 
@@ -204,7 +220,7 @@ body::after {
   display: block;
   margin-top: 0.2rem;
   font-family: var(--brush);
-  font-size: 2.5rem;
+  font-size: 1.75rem;
   line-height: 1;
   color: var(--paper);
 }
@@ -226,7 +242,7 @@ body::after {
   margin-bottom: 0.5rem;
   font-family: var(--brush);
   font-weight: 400;
-  font-size: 2.1rem;
+  font-size: 1.5rem;
   line-height: 1.1;
   color: var(--paper);
 }
@@ -343,7 +359,7 @@ body::after {
   margin: 2.5rem calc(-1 * var(--gutter)) 0;
   padding: 0.9rem var(--gutter);
   font-family: var(--brush);
-  font-size: 1.7rem;
+  font-size: 1.25rem;
   line-height: 1.1;
   color: var(--paper);
   text-decoration: none;
@@ -360,7 +376,7 @@ body::after {
 }
 
 .band__go {
-  font-size: 1.4rem;
+  font-size: 1rem;
   white-space: nowrap;
 }
 
@@ -405,7 +421,7 @@ body::after {
   align-items: center;
   min-height: 44px;
   font-family: var(--brush);
-  font-size: 1.15rem;
+  font-size: 0.85rem;
   line-height: 1.3;
   color: var(--paper);
   text-decoration: none;
@@ -420,8 +436,8 @@ body::after {
   margin: 0.25rem 0 1.25rem;
   font-family: var(--brush);
   font-weight: 400;
-  font-size: clamp(2.75rem, 14vw, 3.5rem);
-  line-height: 1;
+  font-size: clamp(1.95rem, 9.6vw, 2.5rem);
+  line-height: 1.2;
   color: var(--paper);
 }
 
@@ -431,7 +447,7 @@ body::after {
 }
 
 .material__kind + .page-title {
-  margin-top: 0.1rem;
+  margin-top: 0.35rem;
 }
 
 .material__by {
@@ -487,7 +503,7 @@ body::after {
 .gift__title {
   font-family: var(--brush);
   font-weight: 400;
-  font-size: 2.1rem;
+  font-size: 1.45rem;
   line-height: 1;
 }
 
@@ -503,7 +519,7 @@ body::after {
   flex: none;
   min-width: 7.5rem;
   min-height: 3.75rem;
-  font-size: 2rem;
+  font-size: 1.4rem;
 }
 
 /* 짧은 버튼에서는 붓 획이 뭉툭해 보여서 조금 얇게 긋는다 */
@@ -639,8 +655,8 @@ body::after {
 .ticket__title {
   font-family: var(--brush);
   font-weight: 400;
-  font-size: 3.1rem;
-  line-height: 1;
+  font-size: 2.2rem;
+  line-height: 1.2;
 }
 
 .ticket__slot {
@@ -655,20 +671,20 @@ body::after {
 .clock {
   display: inline-flex;
   font-family: var(--brush);
-  font-size: clamp(3.75rem, 20vw, 5.25rem);
+  font-size: clamp(2.75rem, 14.5vw, 3.9rem);
   line-height: 1;
   color: var(--paper);
 }
 
 .clock__digit {
   display: inline-block;
-  width: 0.56em;
+  width: 0.78em;
   text-align: center;
 }
 
 .clock__colon {
   display: inline-block;
-  width: 0.3em;
+  width: 0.34em;
   text-align: center;
 }
 
@@ -791,7 +807,7 @@ body::after {
 
 .scan-bar__link {
   min-height: 3.25rem;
-  font-size: 2rem;
+  font-size: 1.45rem;
 }
 
 .scan-bar__space {
@@ -904,7 +920,7 @@ body::after {
   margin-top: 1.25rem;
   font-family: var(--brush);
   font-weight: 400;
-  font-size: clamp(4rem, 22vw, 6rem);
+  font-size: clamp(3rem, 16vw, 4.4rem);
   line-height: 1;
   color: var(--paper);
   /* 뒤로 번진 먹 위에서도 글씨가 또렷하게 */
@@ -916,7 +932,7 @@ body::after {
 
 .win__text {
   position: relative;
-  margin-top: 0.4rem;
+  margin-top: 0.75rem;
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--paper);
@@ -928,7 +944,7 @@ body::after {
   margin-top: 1.75rem;
   min-width: min(100%, 15rem);
   min-height: 4rem;
-  font-size: 2.1rem;
+  font-size: 1.5rem;
   animation: win-fade 0.4s ease-out 0.6s both;
 }
 
@@ -1001,7 +1017,7 @@ body::after {
 
   .hero__slot-count {
     margin-top: 0;
-    font-size: 2.1rem;
+    font-size: 1.5rem;
   }
 
   .hero__slot-note {
@@ -1018,13 +1034,13 @@ body::after {
   }
 
   .gift__title {
-    font-size: 1.8rem;
+    font-size: 1.25rem;
   }
 
   .gift__open,
   .gift__stamp {
     min-width: 5.75rem;
-    font-size: 1.7rem;
+    font-size: 1.2rem;
   }
 
   .gift__stamp {

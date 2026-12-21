@@ -14,7 +14,6 @@
     "qr": "node scripts/qr.mjs"
   },
   "dependencies": {
-    "@fontsource/east-sea-dokdo": "^5.3.1",
     "@fontsource/gowun-batang": "^5.3.1",
     "jsqr": "^1.4.0",
     "react": "^19.3.1",

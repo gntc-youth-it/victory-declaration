@@ -34,7 +34,10 @@ test.describe('깜짝 선물이 무엇인지는 당첨되어야 안다', () => {
   test('QR 화면에서 선물을 열기 전과 당첨되지 않았을 때는 선물이 무엇인지 말하지 않는다', async ({ page }) => {
     await fakeTreasureApi(page, { draws: ['LOSE'] })
 
-    for (const qr of qrs) {
+    // QR이 수십 개라 화면은 종류마다 하나씩만 열어 보고, 나머지는 자료에 그 말이 없는지로 본다
+    expect(JSON.stringify(qrs)).not.toContain(secret)
+    const oneOfEachKind = [...new Map(qrs.map((qr) => [qr.kind, qr])).values()]
+    for (const qr of oneOfEachKind) {
       await page.goto(`/q/${qr.code}`)
       await expect(page.getByRole('button', { name: openButton })).toBeVisible()
       await expect(page.locator('body')).not.toContainText(secret)

@@ -443,6 +443,33 @@ body::after {
   margin-top: 1.25rem;
 }
 
+/* 설교는 길어서, 첫째로와 둘째로를 굵게 해 훑어보기 쉽게 한다 */
+.sermon__scripture {
+  color: var(--paper);
+}
+
+.sermon__point {
+  margin-top: 1.75rem;
+}
+
+.sermon__point h2 {
+  margin-bottom: 0.4rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--paper);
+}
+
+.sermon__prayer {
+  margin-block: 1.75rem 0.5rem;
+  color: var(--paper);
+}
+
+.sermon__prayer strong {
+  margin-right: 0.35em;
+  color: var(--muted);
+}
+
 /* 예시 작품은 쓴 그대로 줄을 바꾼다 */
 .work {
   padding-left: 1rem;
@@ -453,10 +480,22 @@ body::after {
   background: linear-gradient(0deg, var(--dash) 55%, transparent 0) top left / 1px 9px repeat-y;
 }
 
+/* 그림 작품은 자르지 않고 글 폭에 맞춘다 */
+.drawing {
+  width: 100%;
+  height: auto;
+}
+
+.drawing + .work {
+  margin-top: 1.5rem;
+}
+
+/* 여러 절인 말씀은 절마다 줄을 바꾼다 */
 .verse blockquote {
   font-size: 1.25rem;
   line-height: 1.9;
   color: var(--paper);
+  white-space: pre-line;
 }
 
 .verse figcaption {

@@ -45,7 +45,7 @@ test.describe('인쇄용 QR 만들기', () => {
     await page.goto(pathToFileURL(join(out, 'index.html')).href)
 
     for (const qr of qrs) {
-      const card = page.getByRole('figure', { name: qr.title })
+      const card = page.getByRole('figure', { name: qr.title, exact: true })
       await expect(card).toBeVisible()
       await expect(card.getByText(qr.kind, { exact: true })).toBeVisible()
       await expect(card.getByText(`${site}/q/${qr.code}`)).toBeVisible()

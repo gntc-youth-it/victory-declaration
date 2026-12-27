@@ -6,12 +6,13 @@ import { StrictMode, Suspense, lazy, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { HomePage } from './pages/HomePage'
+import { loadScanPage } from './pages/loadScanPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { QrPage } from './pages/QrPage'
 import { TicketPage } from './pages/TicketPage'
 
 // QR 찍기는 누를 때 불러온다. QR을 읽는 코드가 커서 첫 화면을 느리게 하지 않게 한다
-const ScanPage = lazy(() => import('./pages/ScanPage'))
+const ScanPage = lazy(loadScanPage)
 
 // 다른 화면으로 옮기면 맨 위부터 보여 준다
 function ScrollToTop() {

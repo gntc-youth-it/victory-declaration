@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { qrs } from '../src/content/qrs'
 import { fakeTreasureApi } from './support/api'
 import { fakeCamera } from './support/camera'
@@ -102,4 +102,84 @@ test.describe('QR 찍기', () => {
     await expect(page.getByText('이 휴대폰에서는 카메라를 열 수 없어요.')).toBeVisible()
     await expect(page.getByText('휴대폰 기본 카메라로 QR을 찍어도 돼요.', { exact: false })).toBeVisible()
   })
+
+  // 새로 배포하면 전에 열어 둔 화면이 찾는 QR 찍기 파일은 없어지고, 그 자리에 index.html이 온다(vercel.json)
+  test('열어 둔 사이에 사이트가 새로 배포됐어도 QR 찍기를 누르면 바로 찍을 수 있다', async ({ page }) => {
+    await fakeCamera(page, { show: `${printedSite}/q/${qrs[1].code}` })
+    const missing = await missingScanFile(page, { times: 1 })
+    await page.goto('/')
+
+    await page.getByRole('link', { name: 'QR 찍기' }).click()
+
+    await expect(page).toHaveURL(`/q/${qrs[1].code}`)
+    expect(missing.count()).toBe(1)
+  })
+
+  test('QR 찍기를 끝내 불러오지 못하면 빈 화면 대신 알려 주고, 다시 시도할 수 있다', async ({ page }) => {
+    await fakeCamera(page)
+    const missing = await missingScanFile(page)
+    await page.goto('/')
+
+    await page.getByRole('link', { name: 'QR 찍기' }).click()
+
+    await expect(page.getByText('QR 찍기를 열지 못했어요.')).toBeVisible()
+    await expect(page.getByText('휴대폰 기본 카메라로 QR을 찍어도 돼요.', { exact: false })).toBeVisible()
+    // 저절로 다시 여는 건 한 번뿐이다. 계속 새로고침하지 않는다
+    await page.waitForTimeout(1000)
+    expect(missing.count()).toBe(2)
+
+    await missing.restore()
+    await page.getByRole('button', { name: '다시 시도' }).click()
+
+    await expect(page.getByText('QR을 네모 칸 안에 맞춰 주세요.')).toBeVisible()
+  })
+
+  test('신호가 끊겨 QR 찍기를 불러오지 못하면, 새로고침하지 않고 알려 준다', async ({ page }) => {
+    await fakeCamera(page)
+    const missing = await missingScanFile(page)
+    await page.goto('/')
+    let reloads = 0
+    await page.route((url) => url.pathname === '/' || url.pathname === '/scan', (route) => {
+      if (route.request().isNavigationRequest()) reloads += 1
+      return route.abort()
+    })
+
+    await page.getByRole('link', { name: 'QR 찍기' }).click()
+
+    await expect(page.getByText('QR 찍기를 열지 못했어요.')).toBeVisible()
+    expect(missing.count()).toBe(1)
+    expect(reloads).toBe(0)
+  })
+
+  test('깜짝 선물을 여는 중에는 저절로 새로고침하지 않아서, 받은 교환권을 잃어버리지 않는다', async ({ page }) => {
+    await fakeCamera(page)
+    await missingScanFile(page)
+    let answer = () => {}
+    const answered = new Promise<void>((resolve) => (answer = resolve))
+    await page.route('**/treasure/draw', async (route) => {
+      await answered
+      await route.fulfill({ json: { result: 'WIN' }, headers: { 'access-control-allow-origin': '*' } })
+    })
+    await page.goto(`/q/${qrs[0].code}`)
+    await page.getByRole('button', { name: '깜짝 선물 열기' }).click()
+
+    await page.getByRole('link', { name: 'QR 찍기' }).click()
+    await expect(page.getByText('QR 찍기를 열지 못했어요.')).toBeVisible()
+    answer()
+    await page.getByRole('banner').getByRole('link').click()
+
+    await expect(page.getByRole('link', { name: '내 어묵 교환권 보기' })).toBeVisible()
+  })
 })
+
+// QR 찍기 화면의 파일을 달라고 하면 index.html을 준다. times만큼만 그러고 나면 제대로 준다
+async function missingScanFile(page: Page, { times = Infinity }: { times?: number } = {}) {
+  const file = /\/src\/pages\/ScanPage\.tsx/
+  let count = 0
+  await page.route(file, async (route) => {
+    if (count >= times) return route.fallback()
+    count += 1
+    await route.fulfill({ contentType: 'text/html', body: '<!doctype html><div id="root"></div>' })
+  })
+  return { count: () => count, restore: () => page.unroute(file) }
+}

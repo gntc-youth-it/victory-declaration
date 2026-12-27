@@ -19,6 +19,11 @@ export function pendingGift(qrCode: string): Promise<GiftOutcome> | undefined {
   return pending.get(qrCode)
 }
 
+// 서버의 결과를 기다리는 선물이 있는지. 이때 새로고침하면 당첨을 잃어버릴 수 있다
+export function isOpeningGift(): boolean {
+  return pending.size > 0
+}
+
 export function openGift(qrCode: string): Promise<GiftOutcome> {
   const existing = pending.get(qrCode)
   if (existing) return existing

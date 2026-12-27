@@ -59,7 +59,7 @@ function escape(text) {
   return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 }
 
-// A4에 두 줄씩. 자를 선은 손목밴드처럼 점선으로 둔다
+// A4 한 장에 두 줄로 6개씩. 자를 선은 손목밴드처럼 점선으로 둔다
 function sheet(cards) {
   const figures = cards
     .map(
@@ -83,6 +83,8 @@ function sheet(cards) {
     @page { size: A4; margin: 12mm; }
     body { margin: 0; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #000; }
     header { margin: 0 0 6mm; font-size: 11pt; }
+    /* 종이에는 필요 없고, 첫 장에 6개가 다 들어가지 못하게 한다 */
+    @media print { header { display: none; } }
     main { display: grid; grid-template-columns: 1fr 1fr; }
     figure { margin: 0; padding: 7mm 5mm; border: 1px dashed #808285; text-align: center; break-inside: avoid; }
     img { display: block; width: 55mm; height: 55mm; margin: 0 auto 3mm; }

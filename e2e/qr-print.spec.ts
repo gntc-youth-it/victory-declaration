@@ -45,12 +45,22 @@ test.describe('인쇄용 QR 만들기', () => {
     await page.goto(pathToFileURL(join(out, 'index.html')).href)
 
     for (const qr of qrs) {
-      const card = page.getByRole('figure', { name: qr.title })
+      const card = page.getByRole('figure', { name: qr.title, exact: true })
       await expect(card).toBeVisible()
       await expect(card.getByText(qr.kind, { exact: true })).toBeVisible()
       await expect(card.getByText(`${site}/q/${qr.code}`)).toBeVisible()
       await expect(card.getByRole('img')).toBeVisible()
     }
+  })
+
+  test('인쇄하면 A4 한 장에 6개씩 빈칸 없이 들어간다', async ({ page }) => {
+    await run('node', ['scripts/qr.mjs', site, '--out', out])
+
+    await page.goto(pathToFileURL(join(out, 'index.html')).href)
+    const pdf = await page.pdf({ preferCSSPageSize: true })
+
+    const pages = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []
+    expect(pages).toHaveLength(Math.ceil(qrs.length / 6))
   })
 
   test('사이트 주소 없이 만들려고 하면 주소를 알려 달라고 하고 아무것도 만들지 않는다', async () => {

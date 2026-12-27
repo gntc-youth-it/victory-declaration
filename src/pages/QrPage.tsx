@@ -67,20 +67,40 @@ function MaterialBody({ qr }: { qr: QrMaterial }) {
     case '설교':
       return (
         <>
-          <p className="material__by">{qr.preacher}</p>
-          <Paragraphs paragraphs={qr.paragraphs} />
-          {qr.videoUrl && (
-            <a className="text-link" href={qr.videoUrl} target="_blank" rel="noopener noreferrer">
-              설교 영상 보기
-            </a>
-          )}
+          <p className="material__by">
+            본문 말씀 <strong className="sermon__scripture">{qr.scripture}</strong>
+            <br />
+            {koreanDate(qr.date)} 가정예배
+          </p>
+          <p>{qr.intro}</p>
+          {qr.points.map(({ heading, text }) => (
+            <section key={heading} className="sermon__point">
+              <h2>{heading}</h2>
+              <p>{text}</p>
+            </section>
+          ))}
+          <p className="sermon__prayer">
+            <strong>기도</strong> {qr.prayer}
+          </p>
+          <a className="text-link" href={qr.url} target="_blank" rel="noopener noreferrer">
+            교회 홈페이지에서 보기
+          </a>
         </>
       )
     case '예시 작품':
       return (
         <>
-          <p className="material__by">{qr.author}</p>
-          <p className="work">{qr.body}</p>
+          {qr.author && <p className="material__by">{qr.author}</p>}
+          {qr.image && (
+            <img
+              className="drawing"
+              src={qr.image.src}
+              alt={qr.image.alt}
+              width={qr.image.width}
+              height={qr.image.height}
+            />
+          )}
+          {qr.body && <p className="work">{qr.body}</p>}
         </>
       )
   }
@@ -94,4 +114,10 @@ function Paragraphs({ paragraphs }: { paragraphs: string[] }) {
       ))}
     </div>
   )
+}
+
+// 2026-11-14 → 2026년 11월 14일
+function koreanDate(date: string): string {
+  const [year, month, day] = date.split('-').map(Number)
+  return `${year}년 ${month}월 ${day}일`
 }

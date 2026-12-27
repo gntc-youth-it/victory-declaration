@@ -24,6 +24,11 @@ export function isOpeningGift(): boolean {
   return pending.size > 0
 }
 
+// 여는 중인 선물의 결과가 모두 남을 때까지 기다린다
+export async function waitForGifts(): Promise<void> {
+  while (isOpeningGift()) await previous
+}
+
 export function openGift(qrCode: string): Promise<GiftOutcome> {
   const existing = pending.get(qrCode)
   if (existing) return existing

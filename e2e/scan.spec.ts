@@ -151,23 +151,109 @@ test.describe('QR 찍기', () => {
     expect(reloads).toBe(0)
   })
 
-  test('깜짝 선물을 여는 중에는 저절로 새로고침하지 않아서, 받은 교환권을 잃어버리지 않는다', async ({ page }) => {
+  test('사이트의 응답이 오지 않으면 계속 기다리지 않고, 열지 못했다고 알려 준다', async ({ page }) => {
     await fakeCamera(page)
     await missingScanFile(page)
-    let answer = () => {}
-    const answered = new Promise<void>((resolve) => (answer = resolve))
+    await page.goto('/')
+    await page.route((url) => url.pathname === '/', () => undefined)
+
+    await page.getByRole('link', { name: 'QR 찍기' }).click()
+
+    await expect(page.getByText('QR 찍기를 여는 중이에요.')).toBeVisible()
+    await expect(page.getByText('QR 찍기를 열지 못했어요.')).toBeVisible({ timeout: 8000 })
+  })
+
+  test('기다리는 사이에 다른 화면으로 가면 그 화면을 새로고침하지 않는다', async ({ page }) => {
+    await fakeCamera(page)
+    await missingScanFile(page)
+    await page.goto('/')
+    const site = hold()
+    let reloads = 0
+    await page.route((url) => url.pathname === '/', async (route) => {
+      if (route.request().isNavigationRequest()) reloads += 1
+      await site.released
+      await route.fallback()
+    })
+    await page.getByRole('link', { name: 'QR 찍기' }).click()
+    await expect(page.getByText('QR 찍기를 여는 중이에요.')).toBeVisible()
+
+    await page.getByRole('banner').getByRole('link').click()
+    await expect(page.getByText('내 영감 노트')).toBeVisible()
+    site.release()
+    await page.waitForTimeout(500)
+
+    expect(reloads).toBe(0)
+  })
+
+  test('깜짝 선물을 여는 중이면 결과를 받은 뒤에 새로고침해서, 받은 교환권을 잃어버리지 않는다', async ({ page }) => {
+    await fakeCamera(page)
+    const missing = await missingScanFile(page)
+    const server = hold()
     await page.route('**/treasure/draw', async (route) => {
-      await answered
+      await server.released
       await route.fulfill({ json: { result: 'WIN' }, headers: { 'access-control-allow-origin': '*' } })
     })
     await page.goto(`/q/${qrs[0].code}`)
     await page.getByRole('button', { name: '깜짝 선물 열기' }).click()
 
     await page.getByRole('link', { name: 'QR 찍기' }).click()
-    await expect(page.getByText('QR 찍기를 열지 못했어요.')).toBeVisible()
-    answer()
-    await page.getByRole('banner').getByRole('link').click()
+    await expect(page.getByText('QR 찍기를 여는 중이에요.')).toBeVisible()
+    await page.waitForTimeout(500)
+    expect(missing.count()).toBe(1)
+    server.release()
 
+    await expect(page.getByText('QR 찍기를 열지 못했어요.')).toBeVisible()
+    expect(missing.count()).toBe(2)
+    await page.getByRole('banner').getByRole('link').click()
+    await expect(page.getByRole('link', { name: '내 어묵 교환권 보기' })).toBeVisible()
+  })
+
+  test('선물 결과가 늦어도, 다시 시도를 누르면 결과를 받은 뒤에 새로고침한다', async ({ page }) => {
+    await fakeCamera(page)
+    const missing = await missingScanFile(page)
+    const server = hold()
+    await page.route('**/treasure/draw', async (route) => {
+      await server.released
+      await route.fulfill({ json: { result: 'WIN' }, headers: { 'access-control-allow-origin': '*' } })
+    })
+    await page.goto(`/q/${qrs[0].code}`)
+    await page.getByRole('button', { name: '깜짝 선물 열기' }).click()
+    await page.getByRole('link', { name: 'QR 찍기' }).click()
+    await expect(page.getByText('QR 찍기를 열지 못했어요.')).toBeVisible({ timeout: 8000 })
+
+    await page.getByRole('button', { name: '다시 시도' }).click()
+    await page.waitForTimeout(500)
+    expect(missing.count()).toBe(1)
+    await missing.restore()
+    server.release()
+
+    await expect(page.getByText('QR을 네모 칸 안에 맞춰 주세요.')).toBeVisible()
+    await page.getByRole('banner').getByRole('link').click()
+    await expect(page.getByRole('link', { name: '내 어묵 교환권 보기' })).toBeVisible()
+  })
+
+  test('교환권을 저장할 수 없는 브라우저에서는 새로고침하지 않고, 기본 카메라로 찍으라고 알려 준다', async ({ page }) => {
+    await page.addInitScript(() => {
+      const setItem = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key, value) {
+        if (this === window.localStorage) throw new DOMException('저장 공간이 없어요', 'QuotaExceededError')
+        setItem.call(this, key, value)
+      }
+    })
+    await fakeTreasureApi(page, { draws: ['WIN'] })
+    await fakeCamera(page)
+    const missing = await missingScanFile(page)
+    await page.goto(`/q/${qrs[0].code}`)
+    await page.getByRole('button', { name: '깜짝 선물 열기' }).click()
+    await page.getByRole('dialog', { name: '당첨' }).getByRole('button', { name: '교환권 보기' }).click()
+
+    await page.getByRole('link', { name: 'QR 찍기' }).click()
+
+    await expect(page.getByText('QR 찍기를 열지 못했어요.')).toBeVisible()
+    await expect(page.getByText('휴대폰 기본 카메라로 QR을 찍어도 돼요.')).toBeVisible()
+    await expect(page.getByRole('button', { name: '다시 시도' })).toHaveCount(0)
+    expect(missing.count()).toBe(1)
+    await page.getByRole('banner').getByRole('link').click()
     await expect(page.getByRole('link', { name: '내 어묵 교환권 보기' })).toBeVisible()
   })
 })
@@ -182,4 +268,11 @@ async function missingScanFile(page: Page, { times = Infinity }: { times?: numbe
     await route.fulfill({ contentType: 'text/html', body: '<!doctype html><div id="root"></div>' })
   })
   return { count: () => count, restore: () => page.unroute(file) }
+}
+
+// 응답을 붙잡아 두었다가 release를 부르면 보낸다
+function hold() {
+  let release = () => {}
+  const released = new Promise<void>((resolve) => (release = resolve))
+  return { released, release: () => release() }
 }

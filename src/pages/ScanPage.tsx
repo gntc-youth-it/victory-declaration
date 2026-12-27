@@ -6,7 +6,7 @@ import { findQr } from '../content/qrs'
 
 // 사이트 안에서 카메라로 QR을 찍는다. 아이폰 사파리에는 QR을 읽는 기능(BarcodeDetector)이 없어서
 // 모든 휴대폰에서 같은 방법(jsQR)으로 읽는다.
-// 이 화면은 QR 찍기를 눌렀을 때만 불러온다(main.tsx). 첫 화면을 빨리 열기 위해서다
+// 이 화면은 QR 찍기를 눌렀을 때만 불러온다(loadScanPage.tsx). 첫 화면을 빨리 열기 위해서다
 
 type Camera = 'starting' | 'scanning' | 'denied' | 'unavailable'
 

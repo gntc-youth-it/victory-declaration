@@ -53,6 +53,11 @@ function writeRaw(raw: string) {
   memory = { raw }
 }
 
+// 새로고침해도 남는지. 메모리에만 기억하고 있으면 false
+export function isProgressSaved(): boolean {
+  return memory === null
+}
+
 function parse(raw: string | null): Progress {
   if (!raw) return EMPTY
   try {

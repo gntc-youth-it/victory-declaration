@@ -85,8 +85,9 @@ function sheet(cards) {
     header { margin: 0 0 6mm; font-size: 11pt; }
     /* 종이에는 필요 없고, 첫 장에 6개가 다 들어가지 못하게 한다 */
     @media print { header { display: none; } }
-    main { display: grid; grid-template-columns: 1fr 1fr; }
-    figure { margin: 0; padding: 7mm 5mm; border: 1px dashed #808285; text-align: center; break-inside: avoid; }
+    /* 글꼴은 컴퓨터마다 높이가 달라서, 세 줄이 늘 한 장(273mm)에 들어가게 줄 높이를 정해 둔다 */
+    main { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 90mm; }
+    figure { box-sizing: border-box; margin: 0; padding: 0 5mm; display: grid; align-content: center; border: 1px dashed #808285; text-align: center; line-height: 1.3; break-inside: avoid; }
     img { display: block; width: 55mm; height: 55mm; margin: 0 auto 3mm; }
     figcaption { display: grid; gap: 1mm; }
     .kind { font-size: 10pt; color: #444; }
